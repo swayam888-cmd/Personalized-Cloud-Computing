@@ -24,6 +24,8 @@ import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
 import FilesPage from './pages/FilesPage'
 import AdminPage from './pages/AdminPage'
+import SharedFilePage from './pages/SharedFilePage'
+import SharesPage from './pages/SharesPage'
 
 function App() {
   return (
@@ -32,6 +34,7 @@ function App() {
         {/* Public routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/s/:token" element={<SharedFilePage />} />
 
         {/* Protected routes */}
         <Route
@@ -47,6 +50,14 @@ function App() {
           element={
             <ProtectedRoute>
               <FilesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/shares"
+          element={
+            <ProtectedRoute>
+              <SharesPage />
             </ProtectedRoute>
           }
         />

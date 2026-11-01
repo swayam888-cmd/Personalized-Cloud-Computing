@@ -147,7 +147,7 @@ For complete firewall, router, and troubleshooting instructions, see [docs/lan-s
 - [x] **Sprint 4** — Cloud Dashboard & Activity (analytics, recent files, profile, activity logs)
 - [x] **Sprint 5** — LAN Private Cloud Deployment (multi-device access, LAN IP detection, network status widget)
 - [x] **Sprint 6** — Administration & Resource Monitoring (admin dashboard, user mgmt, psutil)
-- [ ] **Sprint 7** — File Sharing & Collaboration (share links, expiration, passwords)
+- [x] **Sprint 7** — File Sharing & Collaboration (share links, expiration, passwords)
 - [ ] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic migrations)
 - [ ] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO object storage, backups, health monitoring)

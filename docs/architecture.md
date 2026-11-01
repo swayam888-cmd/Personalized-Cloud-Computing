@@ -60,6 +60,7 @@ Personalized-Cloud-Computing/
 │   │   │   ├── health.py      ← GET /api/health
 │   │   │   ├── auth.py        ← POST /register, /login, /me, /password, PUT /profile
 │   │   │   ├── files.py       ← POST /upload, /folder, GET /list, /download, DELETE
+│   │   │   ├── shares.py      ← POST /api/shares, GET /api/public/share/{token} (Sprint 7)
 │   │   │   ├── activity.py    ← GET /api/activity/feed, /stats, /storage-categories
 │   │   │   ├── network.py     ← GET /api/network/info (Sprint 5)
 │   │   │   └── admin.py       ← GET /metrics, /users, PUT /quota, PATCH /status, /role (Sprint 6)
@@ -76,11 +77,13 @@ Personalized-Cloud-Computing/
 │   │   │   ├── __init__.py
 │   │   │   ├── user.py        ← User account, roles & quota tracking
 │   │   │   ├── file.py        ← File and folder metadata, parent hierarchy
+│   │   │   ├── share_link.py  ← Public share links with tokens, expiry & passwords (Sprint 7)
 │   │   │   └── activity.py    ← Audit logging & user action records (Sprint 4)
 │   │   ├── schemas/           ← Pydantic request/response schemas
 │   │   │   ├── __init__.py
 │   │   │   ├── auth.py        ← User schemas, login/register validation
 │   │   │   ├── file.py        ← File/folder schemas, quota responses
+│   │   │   ├── sharing.py     ← Share link creation, response & public info (Sprint 7)
 │   │   │   ├── activity.py    ← Activity feed, stats, category breakdown
 │   │   │   ├── network.py     ← Network info response schema
 │   │   │   └── admin.py       ← System metrics & user admin schemas (Sprint 6)
@@ -88,6 +91,7 @@ Personalized-Cloud-Computing/
 │   │       ├── __init__.py
 │   │       ├── auth.py        ← Authentication & profile service
 │   │       ├── file.py        ← File storage, UUID hashing, folder recursion
+│   │       ├── sharing.py     ← Share link tokens, validation, download control (Sprint 7)
 │   │       ├── activity.py    ← Audit log generation & analytics queries
 │   │       ├── system.py      ← Real-time host telemetry via psutil (Sprint 6)
 │   │       └── admin.py       ← User directory, quotas & account suspension (Sprint 6)
@@ -100,6 +104,7 @@ Personalized-Cloud-Computing/
 │   │   │   ├── client.js      ← Dynamic Axios base URL resolution (LAN aware)
 │   │   │   ├── auth.js        ← Auth API calls & token handling
 │   │   │   ├── files.js       ← File upload/download/folder API
+│   │   │   ├── shares.js      ← File sharing & public download API (Sprint 7)
 │   │   │   ├── activity.js    ← Activity log & analytics API
 │   │   │   ├── network.js     ← Network info API (Sprint 5)
 │   │   │   └── admin.js       ← Metrics & user management API (Sprint 6)
@@ -123,6 +128,8 @@ Personalized-Cloud-Computing/
 │   │   │   ├── SignupPage.jsx
 │   │   │   ├── DashboardPage.jsx
 │   │   │   ├── FilesPage.jsx
+│   │   │   ├── SharesPage.jsx (Sprint 7)
+│   │   │   ├── SharedFilePage.jsx (Sprint 7)
 │   │   │   └── AdminPage.jsx  (Sprint 6)
 │   │   ├── context/           ← React Context (AuthContext)
 │   │   ├── main.jsx           ← React entry point
@@ -231,6 +238,34 @@ SystemResourceGauges.jsx & SystemHostInfoWidget.jsx
 
 ---
 
+## File Sharing & Public Links (Sprint 7)
+
+### 1. Token-Based Sharing Architecture
+```
+Authenticated User (Owner)
+       ↓ POST /api/shares { file_id, password, expires_in_hours, max_downloads }
+ShareLink Service generates cryptographically unguessable UUID4 Token
+       ↓
+Share URL: http://<HOST>:5173/s/<token>
+       ↓
+Anonymous Recipient
+       ↓ GET /api/public/share/<token> (Metadata: name, size, mime_type, password status)
+SharedFilePage.jsx (Public view)
+       ↓ POST /api/public/share/<token>/download { password? }
+File validated (expiration, download limits, bcrypt password check)
+       ↓ Stream binary
+Browser Download Dialog
+```
+
+### 2. Multi-Layer Security Controls
+- **UUID4 Nonces**: Share tokens contain 128-bit entropy, rendering enumeration and brute-force guessing mathematically infeasible.
+- **Bcrypt Password Hash**: Optional password protection hashes secrets with salted Bcrypt before persisting to SQLite/PostgreSQL.
+- **Time-to-Live (TTL)**: Optional expiration timestamps automatically return HTTP 410 Gone once elapsed.
+- **Download Capping**: Optional max download quotas increment on successful stream and lock links upon saturation.
+- **Instant Revocation**: Owners can revoke access at any time (`PATCH /api/shares/{id}/revoke`), instantly invalidating the token.
+
+---
+
 ## Project Roadmap
 
 - [x] **Sprint 1** — Project Foundation & Architecture Setup
@@ -239,7 +274,7 @@ SystemResourceGauges.jsx & SystemHostInfoWidget.jsx
 - [x] **Sprint 4** — Cloud Dashboard & Activity System (Analytics, Feed, Profile Management)
 - [x] **Sprint 5** — LAN Private Cloud Deployment (0.0.0.0 binding, Network Info, Multi-device UI)
 - [x] **Sprint 6** — Administration & Resource Monitoring (`psutil` CPU/RAM/Disk metrics, User mgmt)
-- [ ] **Sprint 7** — File Sharing & Collaboration Subsystem (Public links, tokens, expiry)
+- [x] **Sprint 7** — File Sharing & Collaboration Subsystem (Public links, tokens, expiry)
 - [ ] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic)
 - [ ] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)

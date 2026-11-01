@@ -1,7 +1,7 @@
 # 📘 User Guide: How to Run & Verify All Features
 
 **Personalized Cloud Infrastructure for Secure Data Storage and Management**  
-*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 6.*
+*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 7.*
 
 ---
 
@@ -15,6 +15,7 @@
    - [Sprint 4: Analytics Dashboard & Activity Logs](#sprint-4-analytics-dashboard--activity-logs)
    - [Sprint 5: LAN Multi-Device Deployment](#sprint-5-lan-multi-device-deployment)
    - [Sprint 6: Administration & Resource Monitoring](#sprint-6-administration--resource-monitoring)
+   - [Sprint 7: File Sharing & Collaboration](#sprint-7-file-sharing--collaboration)
 3. [Step-by-Step 10-Minute Verification Checklist](#3-step-by-step-10-minute-verification-checklist)
 4. [Troubleshooting & FAQs](#4-troubleshooting--faqs)
 
@@ -153,6 +154,21 @@ Navigate to the **Dashboard** page (`http://localhost:5173/dashboard`):
 
 ---
 
+### Sprint 7: File Sharing & Collaboration
+
+| Feature | How to Check | Expected Result |
+| :--- | :--- | :--- |
+| **Generate Public Share Link** | On `/files`, hover over any file and click the **Share** (link) icon. Click **Create Link**. | Modal generates a UUID4 public link (e.g. `http://localhost:5173/s/<token>`) with one-click copy. |
+| **Password Protection** | In the Share modal, specify a password (e.g. `secret123`) before clicking **Create Link**. | Share link is created. Visiting `/s/<token>` prompts for the password before allowing download. |
+| **Expiration Limits** | Set expiration to 1 hour or 24 hours. | Share records `expires_at`. After expiration, public download returns HTTP 410 Gone with expired badge. |
+| **Download Limits** | Set max downloads (e.g. 2). | After 2 downloads, link automatically deactivates and returns HTTP 410 Gone. |
+| **Anonymous Download** | Open an incognito tab and visit `http://localhost:5173/s/<token>`. | Public page loads file preview (name, size, MIME type) and download button without requiring user login. |
+| **Manage Shared Links** | Click **Shared** in the top navigation bar (or visit `/shares`). | Dedicated control dashboard lists all active/expired/revoked share links with download counts and actions. |
+| **Instant Link Revocation** | On `/shares`, click the **Revoke** icon on an active share link. | Status changes to `Revoked` and any subsequent access to the public URL immediately returns 404/error. |
+| **Audit Trail Integration** | Check the Activity Timeline on `/dashboard`. | Every share link creation and revocation is recorded (`SHARE`, `REVOKE_SHARE`) in the audit log. |
+
+---
+
 ## 3. Step-by-Step 10-Minute Verification Checklist
 
 Follow this quick walkthrough to verify the full cloud pipeline from start to finish:
@@ -168,11 +184,14 @@ Follow this quick walkthrough to verify the full cloud pipeline from start to fi
 [ ] Step 8: Click "New Folder" -> create "Sprint_Demo"
 [ ] Step 9: Open "Sprint_Demo" folder and click "Upload File" -> upload any image/PDF
 [ ] Step 10: Click the Download icon on the uploaded file -> verify download matches original
-[ ] Step 11: Return to Dashboard (/dashboard) -> verify Storage Meter & Category Breakdown updated
-[ ] Step 12: Verify Activity Timeline records: REGISTER, LOGIN, CREATE_FOLDER, UPLOAD
-[ ] Step 13: (LAN Test) Open your phone's browser, connect to Wi-Fi, visit http://<LAN_IP>:5173
-[ ] Step 14: Log in with demo_user on your phone -> verify you see the uploaded file
-[ ] Step 15: Click "Sign Out" on desktop -> verify token wiped and redirect to /login
+[ ] Step 11: Click the Share icon on the uploaded file -> create a public link with optional password
+[ ] Step 12: Open an Incognito window -> visit the copied /s/<token> link -> verify public download works
+[ ] Step 13: Navigate to "Shared" in navbar (/shares) -> verify the share link appears, then test Revoke
+[ ] Step 14: Return to Dashboard (/dashboard) -> verify Storage Meter & Category Breakdown updated
+[ ] Step 15: Verify Activity Timeline records: REGISTER, LOGIN, CREATE_FOLDER, UPLOAD, SHARE, REVOKE_SHARE
+[ ] Step 16: (LAN Test) Open your phone's browser, connect to Wi-Fi, visit http://<LAN_IP>:5173
+[ ] Step 17: Log in with demo_user on your phone -> verify you see the uploaded file
+[ ] Step 18: Click "Sign Out" on desktop -> verify token wiped and redirect to /login
 ```
 
 ---

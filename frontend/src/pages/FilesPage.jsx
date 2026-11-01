@@ -34,6 +34,7 @@ import {
   getStorageStats,
   getBreadcrumbs,
 } from '../api/files'
+import { createShareLink } from '../api/shares'
 
 export default function FilesPage() {
   const { user, logout } = useAuth()
@@ -60,6 +61,15 @@ export default function FilesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [error, setError] = useState('')
   const [actionMenu, setActionMenu] = useState(null)
+
+  // Share modal state
+  const [shareTarget, setShareTarget] = useState(null)
+  const [sharePassword, setSharePassword] = useState('')
+  const [shareExpiry, setShareExpiry] = useState('')
+  const [shareMaxDownloads, setShareMaxDownloads] = useState('')
+  const [shareResult, setShareResult] = useState(null)
+  const [shareLoading, setShareLoading] = useState(false)
+  const [shareCopied, setShareCopied] = useState(false)
 
   // ─── Data Loading ───────────────────────────────────
   const loadFiles = useCallback(async () => {
@@ -189,6 +199,58 @@ export default function FilesPage() {
     }
   }
 
+  const handleShare = async (e) => {
+    e.preventDefault()
+    if (!shareTarget) return
+    setShareLoading(true)
+    setError('')
+
+    try {
+      const options = {}
+      if (sharePassword.trim()) options.password = sharePassword.trim()
+      if (shareExpiry) options.expires_in_hours = parseInt(shareExpiry)
+      if (shareMaxDownloads) options.max_downloads = parseInt(shareMaxDownloads)
+
+      const res = await createShareLink(shareTarget.id, options)
+
+      // Build the frontend share URL (not the API URL)
+      const frontendUrl = `${window.location.origin}/s/${res.data.token}`
+      setShareResult({ ...res.data, frontend_url: frontendUrl })
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Failed to create share link')
+    } finally {
+      setShareLoading(false)
+    }
+  }
+
+  const openShareModal = (file) => {
+    setShareTarget(file)
+    setSharePassword('')
+    setShareExpiry('')
+    setShareMaxDownloads('')
+    setShareResult(null)
+    setShareCopied(false)
+  }
+
+  const copyShareLink = async () => {
+    if (!shareResult) return
+    try {
+      await navigator.clipboard.writeText(shareResult.frontend_url)
+      setShareCopied(true)
+      setTimeout(() => setShareCopied(false), 2000)
+    } catch {
+      // Fallback for non-HTTPS contexts (e.g., LAN access over HTTP)
+      const input = document.createElement('input')
+      input.value = shareResult.frontend_url
+      document.body.appendChild(input)
+      input.select()
+      document.execCommand('copy')
+      document.body.removeChild(input)
+      setShareCopied(true)
+      setTimeout(() => setShareCopied(false), 2000)
+    }
+  }
+
   // ─── Drag & Drop ───────────────────────────────────
   const handleDragOver = (e) => {
     e.preventDefault()
@@ -275,6 +337,12 @@ export default function FilesPage() {
               className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-surface-700/50 transition-all"
             >
               Dashboard
+            </Link>
+            <Link
+              to="/shares"
+              className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-surface-700/50 transition-all"
+            >
+              Shared
             </Link>
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-brand-600/30 border border-brand-500/30 flex items-center justify-center">
@@ -498,6 +566,17 @@ export default function FilesPage() {
                       </svg>
                     </button>
                   )}
+                  {!file.is_folder && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); openShareModal(file) }}
+                      className="p-2 rounded-lg text-slate-400 hover:text-brand-400 hover:bg-brand-500/10 transition-all cursor-pointer"
+                      title="Share"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
+                      </svg>
+                    </button>
+                  )}
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
@@ -618,6 +697,144 @@ export default function FilesPage() {
               Delete
             </button>
           </div>
+        </Modal>
+      )}
+
+      {/* Share Modal */}
+      {shareTarget && (
+        <Modal onClose={() => setShareTarget(null)}>
+          {!shareResult ? (
+            <>
+              <h3 className="text-lg font-semibold text-white mb-1">Share File</h3>
+              <p className="text-sm text-slate-400 mb-5">
+                Create a shareable link for <span className="text-white font-medium">"{shareTarget.name}"</span>
+              </p>
+              <form onSubmit={handleShare}>
+                {/* Password (optional) */}
+                <div className="mb-4">
+                  <label className="block text-xs text-slate-400 mb-1.5">Password protection (optional)</label>
+                  <input
+                    type="text"
+                    value={sharePassword}
+                    onChange={(e) => setSharePassword(e.target.value)}
+                    placeholder="Leave empty for no password"
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface-700/50 border border-surface-600/50 text-white placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 transition-all text-sm"
+                  />
+                </div>
+
+                {/* Expiry (optional) */}
+                <div className="mb-4">
+                  <label className="block text-xs text-slate-400 mb-1.5">Expires after (optional)</label>
+                  <select
+                    value={shareExpiry}
+                    onChange={(e) => setShareExpiry(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface-700/50 border border-surface-600/50 text-white outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 transition-all text-sm cursor-pointer"
+                  >
+                    <option value="">Never expires</option>
+                    <option value="1">1 hour</option>
+                    <option value="24">24 hours</option>
+                    <option value="168">7 days</option>
+                    <option value="720">30 days</option>
+                  </select>
+                </div>
+
+                {/* Max downloads (optional) */}
+                <div className="mb-6">
+                  <label className="block text-xs text-slate-400 mb-1.5">Download limit (optional)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100000"
+                    value={shareMaxDownloads}
+                    onChange={(e) => setShareMaxDownloads(e.target.value)}
+                    placeholder="Unlimited"
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface-700/50 border border-surface-600/50 text-white placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 transition-all text-sm"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShareTarget(null)}
+                    className="px-4 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white transition-all cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={shareLoading}
+                    className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {shareLoading ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Creating...
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
+                        </svg>
+                        Create Link
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : (
+            /* Share link created — show result */
+            <>
+              <div className="text-center mb-5">
+                <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-success/15 flex items-center justify-center">
+                  <svg className="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-semibold text-white">Link Created!</h3>
+                <p className="text-sm text-slate-400 mt-1">Anyone with this link can download the file</p>
+              </div>
+
+              {/* Share URL */}
+              <div className="bg-surface-700/50 border border-surface-600/50 rounded-xl p-3 mb-4">
+                <p className="text-xs text-slate-400 mb-1.5">Share Link</p>
+                <div className="flex items-center gap-2">
+                  <code className="text-sm text-brand-300 flex-1 truncate">
+                    {shareResult.frontend_url}
+                  </code>
+                  <button
+                    onClick={copyShareLink}
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all cursor-pointer flex-shrink-0"
+                  >
+                    {shareCopied ? '✓ Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Share details */}
+              <div className="space-y-2 text-sm mb-6">
+                {shareResult.is_password_protected && (
+                  <p className="text-slate-400">🔒 Password-protected</p>
+                )}
+                {shareResult.expires_at && (
+                  <p className="text-slate-400">⏰ Expires: {new Date(shareResult.expires_at).toLocaleString()}</p>
+                )}
+                {shareResult.max_downloads && (
+                  <p className="text-slate-400">📊 Max downloads: {shareResult.max_downloads}</p>
+                )}
+                {!shareResult.is_password_protected && !shareResult.expires_at && !shareResult.max_downloads && (
+                  <p className="text-slate-400">🌐 No restrictions — anyone with the link can download</p>
+                )}
+              </div>
+
+              <button
+                onClick={() => setShareTarget(null)}
+                className="w-full px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-surface-700/50 border border-surface-600/50 hover:bg-surface-700 transition-all cursor-pointer"
+              >
+                Done
+              </button>
+            </>
+          )}
         </Modal>
       )}
     </div>
