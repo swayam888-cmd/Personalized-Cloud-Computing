@@ -140,6 +140,12 @@ export default function DashboardPage() {
               </Link>
             )}
             <Link
+              to="/assistant"
+              className="px-3 py-1.5 rounded-lg bg-surface-700/40 hover:bg-surface-700 text-slate-300 border border-surface-600/50 text-xs font-medium transition-all"
+            >
+              AI Assistant
+            </Link>
+            <Link
               to="/files"
               className="px-3 py-1.5 rounded-lg bg-surface-700/60 hover:bg-surface-700 text-slate-200 border border-surface-600/60 text-xs font-medium transition-all flex items-center gap-1.5 shadow-sm"
             >

@@ -26,6 +26,7 @@ import FilesPage from './pages/FilesPage'
 import AdminPage from './pages/AdminPage'
 import SharedFilePage from './pages/SharedFilePage'
 import SharesPage from './pages/SharesPage'
+import AssistantPage from './pages/AssistantPage'
 
 function App() {
   return (
@@ -58,6 +59,14 @@ function App() {
           element={
             <ProtectedRoute>
               <SharesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/assistant"
+          element={
+            <ProtectedRoute>
+              <AssistantPage />
             </ProtectedRoute>
           }
         />

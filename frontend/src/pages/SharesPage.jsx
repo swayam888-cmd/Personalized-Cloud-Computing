@@ -151,6 +151,12 @@ export default function SharesPage() {
             >
               Files
             </Link>
+            <Link
+              to="/assistant"
+              className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-surface-700/50 transition-all"
+            >
+              AI
+            </Link>
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-brand-600/30 border border-brand-500/30 flex items-center justify-center">
                 <span className="text-sm font-semibold text-brand-300">

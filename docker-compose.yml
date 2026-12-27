@@ -99,6 +99,10 @@ services:
       RUN_MIGRATIONS: "true"
       TRUST_PROXY_HEADERS: "true"
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-60}
     volumes:
       - cloud_storage:/app/storage
       - cloud_backups:/app/backups
@@ -124,11 +128,25 @@ services:
     networks:
       - cloud_net
 
+  # Optional local LLM service (Sprint 12) — enabled only with `--profile ai`
+  # Start with: AI_ENABLED=true docker compose --profile ai up -d
+  # Pull model: docker compose exec ollama ollama pull llama3.2:3b
+  ollama:
+    image: ollama/ollama:latest
+    container_name: cloud-ollama
+    profiles: ["ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - cloud_net
+
 volumes:
   postgres_data:
   minio_data:
   cloud_storage:
   cloud_backups:
+  ollama_data:
 
 networks:
   cloud_net:

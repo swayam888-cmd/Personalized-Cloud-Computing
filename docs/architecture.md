@@ -88,7 +88,8 @@ Personalized-Cloud-Computing/
 │   │   │   ├── sharing.py     ← Share link creation, response & public info (Sprint 7)
 │   │   │   ├── activity.py    ← Activity feed, stats, category breakdown
 │   │   │   ├── network.py     ← Network info response schema
-│   │   │   └── admin.py       ← System metrics & user admin schemas (Sprint 6)
+│   │   │   ├── admin.py       ← System metrics & user admin schemas (Sprint 6)
+│   │   │   └── ai.py          ← Local AI assistant schemas (Sprint 12)
 │   │   └── services/          ← Business logic & storage management
 │   │       ├── __init__.py
 │   │       ├── auth.py        ← Authentication & profile service
@@ -98,7 +99,8 @@ Personalized-Cloud-Computing/
 │   │       ├── system.py      ← Real-time host telemetry via psutil (Sprint 6)
 │   │       ├── admin.py       ← User directory, quotas & account suspension (Sprint 6)
 │   │       ├── object_store.py ← Pluggable local filesystem / MinIO S3 storage (Sprint 10)
-│   │       └── backup.py      ← Portable .tar.gz DB + object backups & retention (Sprint 10)
+│   │       ├── backup.py      ← Portable .tar.gz DB + object backups & retention (Sprint 10)
+│   │       └── ai.py          ← Optional Ollama local LLM client & text extractor (Sprint 12)
 │   ├── alembic/               ← Alembic migration environment (Sprint 8)
 │   │   ├── env.py             ← Dynamic URL resolution, metadata & batch mode
 │   │   ├── script.py.mako     ← Migration revision template
@@ -372,6 +374,14 @@ Both authenticated file routes (`/api/files/*`) and public share downloads (`/ap
 
 ---
 
+## Optional Local AI Assistant (Sprint 12)
+- Disabled by default (`AI_ENABLED=false`) and packaged under an opt-in Docker Compose profile (`--profile ai`) so deployments without GPUs/RAM stay lightweight.
+- `backend/app/services/ai.py` talks exclusively to a local Ollama server (`OLLAMA_BASE_URL`, default `http://localhost:11434` / `http://ollama:11434`) using Python stdlib `urllib`.
+- Enforces file ownership (`file.owner_id == user.id`), supports text/code/config formats across both local and MinIO storage, truncates context at `AI_MAX_CONTEXT_CHARS`, applies a dedicated rate-limit bucket (`15/min`), and never logs prompt text.
+- Frontend `/assistant` (`AssistantPage.jsx`) surfaces live Ollama status, model selection, document attachment, and one-click summarization.
+
+---
+
 ## Project Roadmap
 
 - [x] **Sprint 1** — Project Foundation & Architecture Setup
@@ -385,4 +395,4 @@ Both authenticated file routes (`/api/files/*`) and public share downloads (`/ap
 - [x] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [x] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)
 - [x] **Sprint 11** — Automated Test Suites & Security Hardening (`pytest`, `vitest`, rate limits)
-- [ ] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document intelligence)
+- [x] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document intelligence)

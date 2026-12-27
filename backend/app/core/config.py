@@ -52,6 +52,14 @@ class Settings(BaseSettings):
     RATE_LIMIT_DEFAULT_REQUESTS: int = 120      # General /api/* endpoints
     # Trust X-Real-IP / X-Forwarded-For / X-Forwarded-Proto only behind Nginx
     TRUST_PROXY_HEADERS: bool = False
+    RATE_LIMIT_AI_REQUESTS: int = 15            # /api/ai/chat & /summarize
+
+    # Optional Local AI Assistant — Ollama (Sprint 12)
+    AI_ENABLED: bool = False
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3.2:3b"
+    AI_TIMEOUT_SECONDS: int = 60
+    AI_MAX_CONTEXT_CHARS: int = 12000
 
     # App
     DEBUG: bool = True

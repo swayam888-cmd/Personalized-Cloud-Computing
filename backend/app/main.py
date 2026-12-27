@@ -39,6 +39,7 @@ from app.api.network import router as network_router
 from app.api.admin import router as admin_router
 from app.api.shares import router as shares_router
 from app.api.shares import public_router as public_shares_router
+from app.api.ai import router as ai_router
 
 # Import models so SQLAlchemy knows about them when creating tables
 from app.models import user as _user_model  # noqa: F401
@@ -138,6 +139,7 @@ app.include_router(network_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(shares_router, prefix="/api")
 app.include_router(public_shares_router, prefix="/api")
+app.include_router(ai_router, prefix="/api")
 
 
 # ─── Root Endpoint ──────────────────────────────────────

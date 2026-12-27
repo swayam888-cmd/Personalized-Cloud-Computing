@@ -49,7 +49,12 @@ class CloudTestCase(unittest.TestCase):
             "RATE_LIMIT_AUTH_REQUESTS": settings.RATE_LIMIT_AUTH_REQUESTS,
             "RATE_LIMIT_PUBLIC_SHARE_REQUESTS": settings.RATE_LIMIT_PUBLIC_SHARE_REQUESTS,
             "RATE_LIMIT_DEFAULT_REQUESTS": settings.RATE_LIMIT_DEFAULT_REQUESTS,
+            "RATE_LIMIT_AI_REQUESTS": settings.RATE_LIMIT_AI_REQUESTS,
             "TRUST_PROXY_HEADERS": settings.TRUST_PROXY_HEADERS,
+            "AI_ENABLED": settings.AI_ENABLED,
+            "OLLAMA_BASE_URL": settings.OLLAMA_BASE_URL,
+            "OLLAMA_MODEL": settings.OLLAMA_MODEL,
+            "AI_MAX_CONTEXT_CHARS": settings.AI_MAX_CONTEXT_CHARS,
         }
         self._orig_backup_engine = backup_service.engine
         self._orig_overrides = dict(app.dependency_overrides)

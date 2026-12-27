@@ -1,7 +1,7 @@
 # 📘 User Guide: How to Run & Verify All Features
 
 **Personalized Cloud Infrastructure for Secure Data Storage and Management**  
-*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 11.*
+*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 12.*
 
 ---
 
@@ -20,6 +20,7 @@
    - [Sprint 9: Docker & Containerized Infrastructure](#sprint-9-docker--containerized-infrastructure)
    - [Sprint 10: Cloud Infrastructure Services (MinIO, Backups & Health)](#sprint-10-cloud-infrastructure-services-minio-backups--health)
    - [Sprint 11: Testing & Security Hardening](#sprint-11-testing--security-hardening)
+   - [Sprint 12: Optional Local AI Assistant (Ollama)](#sprint-12-optional-local-ai-assistant-ollama)
 3. [Step-by-Step 10-Minute Verification Checklist](#3-step-by-step-10-minute-verification-checklist)
 4. [Troubleshooting & FAQs](#4-troubleshooting--faqs)
 
@@ -228,6 +229,17 @@ Run all commands below from the repository root (requires Docker Desktop / Docke
 | **Backend Test Suite (built-in)** | Run `cd backend && ./venv/bin/python -m unittest discover -s tests -v`. | All auth, security, storage, MinIO streaming, sharing, admin RBAC, and backup tests pass in isolated temp directories. |
 | **Backend Test Suite (pytest)** | Install `pip install -r requirements-dev.txt`, then run `pytest`. | Runs the exact same test suite via pytest. |
 | **Frontend Test Suite (Vitest)** | Run `cd frontend && npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom && npm test`. | Runs `client.test.js` and `ProtectedRoute.test.jsx` via Vitest + React Testing Library. |
+
+---
+
+### Sprint 12: Optional Local AI Assistant (Ollama)
+
+| Feature | How to Check | Expected Result |
+| :--- | :--- | :--- |
+| **Safe Default (Disabled)** | Open `/assistant` with default `AI_ENABLED=false`. | Shows `AI Disabled` badge and setup instructions; `POST /api/ai/chat` returns HTTP `503`. |
+| **Enable via Docker Profile** | Run `AI_ENABLED=true docker compose --profile ai up -d` then `docker compose exec ollama ollama pull llama3.2:3b`. | Starts optional `cloud-ollama` container (`ollama_data` volume) reachable internally at `http://ollama:11434`. |
+| **Local Status & Models** | Refresh `/assistant` (or call `GET /api/ai/status`). | Badge switches to `Ollama Ready` and model dropdown lists installed local models. |
+| **Document Summary / Q&A** | Select a root text/markdown/code file and click **Summarize Document** or ask a question. | Returns local model response with timing and truncation indicator; logs `AI_SUMMARIZE` / `AI_QUERY` without storing prompt content. |
 
 ---
 

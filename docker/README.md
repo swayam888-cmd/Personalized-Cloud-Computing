@@ -9,3 +9,6 @@ The core Compose stack lives at the repository root (`docker-compose.yml`) so yo
 Service extensions added in Sprint 10:
 - `minio` (`minio/minio:latest`) — S3-compatible object storage backed by the `minio_data` named volume, with its admin console bound to loopback (`127.0.0.1:9001`).
 - `cloud_backups` named volume mounted at `/app/backups` in `backend` for portable `.tar.gz` database + object backups.
+
+Optional service profile added in Sprint 12:
+- `ollama` (`ollama/ollama:latest`, profile `ai`) — local LLM server backed by `ollama_data`, enabled only with `AI_ENABLED=true docker compose --profile ai up -d`.

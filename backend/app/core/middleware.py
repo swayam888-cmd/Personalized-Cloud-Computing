@@ -120,6 +120,8 @@ def _select_bucket(path: str) -> tuple[str, int] | None:
         return ("auth", settings.RATE_LIMIT_AUTH_REQUESTS)
     if path.startswith("/api/public/share/"):
         return ("public_share", settings.RATE_LIMIT_PUBLIC_SHARE_REQUESTS)
+    if path.startswith("/api/ai/chat") or path.startswith("/api/ai/summarize"):
+        return ("ai", settings.RATE_LIMIT_AI_REQUESTS)
     if path.startswith("/api/"):
         return ("default", settings.RATE_LIMIT_DEFAULT_REQUESTS)
     return None
