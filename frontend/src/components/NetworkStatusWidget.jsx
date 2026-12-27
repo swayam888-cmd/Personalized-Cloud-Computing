@@ -124,7 +124,7 @@ export default function NetworkStatusWidget() {
         <div className="flex items-center gap-2">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center border ${
             isLanActive
-              ? 'bg-cyan-500/15 border-cyan-500/25 text-cyan-400'
+              ? 'bg-sky-500/15 border-sky-500/25 text-sky-400'
               : 'bg-brand-500/15 border-brand-500/25 text-brand-400'
           }`}>
             {/* Globe / Network icon */}
@@ -150,11 +150,11 @@ export default function NetworkStatusWidget() {
           {/* Status badge */}
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
             isLanActive
-              ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400'
+              ? 'bg-sky-500/15 border-sky-500/30 text-sky-400'
               : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-              isLanActive ? 'bg-cyan-400' : 'bg-emerald-400'
+              isLanActive ? 'bg-sky-400' : 'bg-emerald-400'
             }`} />
             {isLanActive ? 'LAN Active' : 'Local Only'}
           </span>
@@ -225,7 +225,7 @@ export default function NetworkStatusWidget() {
           <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-1">LAN Access</span>
           {isLanActive && info?.frontend_lan_url ? (
             <div className="flex items-center gap-2">
-              <span className="text-sm font-mono text-cyan-400">{info.frontend_lan_url}</span>
+              <span className="text-sm font-mono text-sky-400">{info.frontend_lan_url}</span>
               <button
                 onClick={() => copyToClipboard(info.frontend_lan_url, 'lan')}
                 title="Copy LAN URL"
@@ -255,14 +255,14 @@ export default function NetworkStatusWidget() {
 
       {/* LAN Instructions (only when LAN is active) */}
       {isLanActive && (
-        <div className="mt-4 p-3 rounded-xl bg-cyan-500/8 border border-cyan-500/20">
+        <div className="mt-4 p-3 rounded-xl bg-sky-500/5 border border-sky-500/20">
           <div className="flex items-start gap-2">
-            <svg className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+            <svg className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
             </svg>
-            <p className="text-xs text-cyan-300/80 leading-relaxed">
-              <strong className="text-cyan-300">LAN Access Active.</strong>{' '}
-              Open <span className="font-mono bg-cyan-500/15 px-1.5 py-0.5 rounded text-cyan-300">{info.frontend_lan_url}</span> on
+            <p className="text-xs text-sky-300/80 leading-relaxed">
+              <strong className="text-sky-300">LAN Access Active.</strong>{' '}
+              Open <span className="font-mono bg-sky-500/10 px-1.5 py-0.5 rounded text-sky-300">{info.frontend_lan_url}</span> on
               any device connected to the same Wi-Fi or Ethernet network to access your cloud.
             </p>
           </div>

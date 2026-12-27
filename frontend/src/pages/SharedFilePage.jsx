@@ -87,9 +87,8 @@ export default function SharedFilePage() {
   // ─── Loading ─────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-brand-600/15 rounded-full blur-[120px] pointer-events-none" />
-        <div className="w-8 h-8 border-3 border-brand-400 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-surface-900">
+        <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
@@ -97,14 +96,13 @@ export default function SharedFilePage() {
   // ─── Error (link not found / revoked) ────────────────
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-brand-600/15 rounded-full blur-[120px] pointer-events-none" />
+      <div className="min-h-screen flex items-center justify-center p-6 bg-surface-900">
         <div className="relative text-center max-w-md">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-surface-800/80 border border-surface-600/50 flex items-center justify-center">
-            <span className="text-4xl">🔗</span>
+          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-surface-800 border border-surface-600/50 flex items-center justify-center">
+            <span className="text-3xl">🔗</span>
           </div>
-          <h1 className="text-2xl font-bold text-white mb-3">Link Not Available</h1>
-          <p className="text-slate-400">{error}</p>
+          <h1 className="text-xl font-bold text-white mb-2">Link Not Available</h1>
+          <p className="text-slate-400 text-sm">{error}</p>
         </div>
       </div>
     )
@@ -114,25 +112,24 @@ export default function SharedFilePage() {
   const isUnavailable = shareInfo.is_expired || shareInfo.is_download_limit_reached
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 relative">
-      {/* Background effects */}
-      <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-brand-600/15 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] bg-accent-500/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-6 relative bg-surface-900">
+      {/* Background ambient lighting */}
+      <div className="absolute top-[-10%] left-[25%] w-[500px] h-[300px] bg-brand-600/[0.04] rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br from-brand-500 to-accent-400 flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+          <div className="w-11 h-11 mx-auto mb-3.5 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 border border-brand-400/25 flex items-center justify-center shadow-sm">
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z" />
             </svg>
           </div>
-          <h1 className="text-xl font-bold text-white">Shared File</h1>
-          <p className="text-sm text-slate-400 mt-1">Someone shared a file with you</p>
+          <h1 className="text-lg font-bold text-white">Shared File</h1>
+          <p className="text-xs text-slate-400 mt-1">Someone shared a file with you</p>
         </div>
 
         {/* File Card */}
-        <div className="bg-surface-800/80 backdrop-blur-xl border border-surface-600/50 rounded-2xl p-6">
+        <div className="bg-surface-800/80 backdrop-blur-md border border-surface-600/50 rounded-2xl p-6 shadow-sm">
           {/* File info */}
           <div className="flex items-center gap-4 mb-6">
             <div className="w-14 h-14 rounded-xl bg-surface-700/50 flex items-center justify-center text-3xl flex-shrink-0">
@@ -194,7 +191,7 @@ export default function SharedFilePage() {
               downloading ||
               (shareInfo.is_password_protected && !password.trim())
             }
-            className="w-full px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-600/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full px-6 py-3 rounded-xl text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {downloading ? (
               <>

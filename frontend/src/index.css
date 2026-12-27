@@ -1,53 +1,54 @@
 /*
  * Global Styles — Personalized Cloud Computing
  * =============================================
- * Tailwind CSS v4 uses CSS-first configuration.
- * Instead of a tailwind.config.js file, we define our theme here.
+ * Tailwind CSS v4 Theme Configuration
+ * Enterprise Slate & Sapphire Cloud Palette
  */
 
 @import "tailwindcss";
 
 /*
- * Custom Theme
- * Using @theme to define design tokens that Tailwind utilities can reference.
- * These become available as Tailwind classes like bg-brand-500, text-surface, etc.
+ * Custom Theme Tokens
+ * Professional, calm, high-contrast dark theme engineered for enterprise cloud SaaS.
  */
 @theme {
-  /* Brand colors — a deep blue-to-cyan palette */
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-200: #bcdaff;
-  --color-brand-300: #8ec3ff;
-  --color-brand-400: #59a2ff;
-  --color-brand-500: #3381ff;
-  --color-brand-600: #1a5ff5;
-  --color-brand-700: #1349e1;
-  --color-brand-800: #163cb6;
-  --color-brand-900: #18378f;
-  --color-brand-950: #142357;
+  /* Brand colors — Refined Sapphire / Enterprise Cloud Blue */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #0f172a;
 
-  /* Surface colors for dark mode */
-  --color-surface-900: #0b0f1a;
-  --color-surface-800: #111827;
-  --color-surface-700: #1a2235;
-  --color-surface-600: #243044;
+  /* Surface colors — Calm Obsidian Slate (neutral, non-fatiguing, deep contrast) */
+  --color-surface-950: #080c14;
+  --color-surface-900: #0b0f19;
+  --color-surface-800: #111726;
+  --color-surface-700: #162032;
+  --color-surface-600: #212e45;
+  --color-surface-500: #334466;
 
-  /* Accent — a vibrant cyan for highlights */
-  --color-accent-400: #22d3ee;
-  --color-accent-500: #06b6d4;
+  /* Accent — Soft Sky Blue (subtle contrast, non-jarring) */
+  --color-accent-400: #38bdf8;
+  --color-accent-500: #0ea5e9;
 
-  /* Status colors */
+  /* Status colors — Refined Semantic Palette */
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
   /* Fonts */
-  --font-sans: 'Inter', 'system-ui', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Animation */
-  --animate-fade-in: fade-in 0.6s ease-out;
-  --animate-slide-up: slide-up 0.5s ease-out;
-  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.4s ease-out;
+  --animate-slide-up: slide-up 0.4s ease-out;
+  --animate-pulse-soft: pulse-soft 2.5s ease-in-out infinite;
 }
 
 /* Custom keyframes */
@@ -57,13 +58,13 @@
 }
 
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes pulse-soft {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  50% { opacity: 0.75; }
 }
 
 @keyframes progress-fill {
@@ -71,8 +72,8 @@
 }
 
 @keyframes drop-zone-pulse {
-  0%, 100% { border-color: var(--color-brand-500); background-color: rgba(51, 129, 255, 0.05); }
-  50% { border-color: var(--color-accent-400); background-color: rgba(34, 211, 238, 0.08); }
+  0%, 100% { border-color: var(--color-brand-500); background-color: rgba(37, 99, 235, 0.04); }
+  50% { border-color: var(--color-accent-400); background-color: rgba(56, 189, 248, 0.06); }
 }
 
 @keyframes shimmer {
@@ -87,4 +88,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-image: radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.06) 0%, transparent 60%);
+  background-attachment: fixed;
 }

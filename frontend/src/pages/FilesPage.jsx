@@ -291,9 +291,8 @@ export default function FilesPage() {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {/* Background effects */}
-      <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-brand-600/15 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] bg-accent-500/10 rounded-full blur-[100px] pointer-events-none" />
+      {/* Background ambient lighting */}
+      <div className="absolute top-[-10%] left-[25%] w-[600px] h-[350px] bg-brand-600/[0.04] rounded-full blur-[130px] pointer-events-none" />
 
       {/* Drag overlay */}
       {dragOver && (
@@ -309,15 +308,15 @@ export default function FilesPage() {
       )}
 
       {/* Nav bar */}
-      <nav className="relative z-10 border-b border-surface-600/50 bg-surface-800/60 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <nav className="relative z-10 border-b border-surface-600/50 bg-surface-800/80 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-accent-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 border border-brand-400/25 flex items-center justify-center shadow-sm">
               <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z" />
               </svg>
             </div>
-            <span className="font-semibold text-white">Personalized Cloud</span>
+            <span className="font-semibold text-white text-sm">Personalized Cloud</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -410,7 +409,7 @@ export default function FilesPage() {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-600/25 cursor-pointer flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all shadow-sm cursor-pointer flex items-center gap-2 disabled:opacity-50"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
@@ -436,7 +435,7 @@ export default function FilesPage() {
             </div>
             <div className="h-2 bg-surface-700 rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-accent-400 transition-all duration-300"
+                className="h-full rounded-full bg-brand-500 transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -458,10 +457,10 @@ export default function FilesPage() {
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
                   usagePercent > 90
-                    ? 'bg-gradient-to-r from-danger to-red-400'
+                    ? 'bg-danger'
                     : usagePercent > 70
-                      ? 'bg-gradient-to-r from-warning to-amber-400'
-                      : 'bg-gradient-to-r from-brand-500 to-accent-400'
+                      ? 'bg-warning'
+                      : 'bg-brand-500'
                 }`}
                 style={{ width: `${Math.max(usagePercent, 1)}%` }}
               />
@@ -513,7 +512,7 @@ export default function FilesPage() {
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all shadow-lg shadow-brand-600/25 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all shadow-sm cursor-pointer"
               >
                 Upload File
               </button>
@@ -631,7 +630,7 @@ export default function FilesPage() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all cursor-pointer shadow-sm"
               >
                 Create
               </button>
@@ -665,7 +664,7 @@ export default function FilesPage() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all cursor-pointer shadow-sm"
               >
                 Rename
               </button>
@@ -763,7 +762,7 @@ export default function FilesPage() {
                   <button
                     type="submit"
                     disabled={shareLoading}
-                    className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-brand-600 hover:bg-brand-500 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 shadow-sm"
                   >
                     {shareLoading ? (
                       <>

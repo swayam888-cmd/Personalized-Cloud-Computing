@@ -24,23 +24,22 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-surface-900 text-slate-100">
-      {/* Ambient gradient backgrounds */}
-      <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-indigo-600/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-brand-500/10 rounded-full blur-[130px] pointer-events-none" />
+      {/* Background ambient lighting */}
+      <div className="absolute top-[-10%] left-[25%] w-[600px] h-[350px] bg-indigo-600/[0.04] rounded-full blur-[130px] pointer-events-none" />
 
       {/* Navigation Bar */}
-      <nav className="relative z-10 border-b border-surface-600/50 bg-surface-800/60 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <nav className="relative z-10 border-b border-surface-600/50 bg-surface-800/80 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-brand-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 border border-indigo-400/25 flex items-center justify-center shadow-sm">
+              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
               </svg>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-base tracking-tight block">Admin Console</span>
-                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="font-semibold text-white text-sm tracking-tight block">Admin Console</span>
+                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
                   Control Plane
                 </span>
               </div>

@@ -284,8 +284,8 @@ export default function UserManagementTable() {
                         <div className="flex items-center gap-3">
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${
                             u.role === 'admin'
-                              ? 'bg-gradient-to-tr from-indigo-500 to-purple-500 text-white shadow-md shadow-indigo-500/20'
-                              : 'bg-surface-700 text-slate-300'
+                              ? 'bg-indigo-600/25 border border-indigo-500/30 text-indigo-300'
+                              : 'bg-surface-700 border border-surface-600/60 text-slate-300'
                           }`}>
                             {u.username.charAt(0).toUpperCase()}
                           </div>
