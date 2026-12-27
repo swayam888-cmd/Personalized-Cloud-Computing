@@ -49,9 +49,10 @@ yarn-error.log*
 *.sqlite3
 
 # ========================
-# File Storage (user uploads)
+# File Storage (user uploads) & Backups
 # ========================
 storage/
+backups/
 
 # ========================
 # Docker (local volumes)

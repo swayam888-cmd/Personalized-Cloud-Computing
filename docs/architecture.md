@@ -69,7 +69,8 @@ Personalized-Cloud-Computing/
 │   │   │   ├── config.py      ← Pydantic settings, dynamic CORS origins
 │   │   │   ├── security.py    ← Bcrypt password hashing, JWT & require_admin guard
 │   │   │   ├── network.py     ← Socket-based LAN IP auto-detection (Sprint 5)
-│   │   │   └── admin_cli.py   ← Admin bootstrap & account promotion CLI (Sprint 6)
+│   │   │   ├── admin_cli.py   ← Admin bootstrap & account promotion CLI (Sprint 6)
+│   │   │   └── backup_cli.py  ← Backup creation/listing/pruning CLI (Sprint 10)
 │   │   ├── database/          ← Database engine & session
 │   │   │   ├── __init__.py
 │   │   │   └── session.py     ← SQLAlchemy sessionmaker & Base
@@ -94,7 +95,9 @@ Personalized-Cloud-Computing/
 │   │       ├── sharing.py     ← Share link tokens, validation, download control (Sprint 7)
 │   │       ├── activity.py    ← Audit log generation & analytics queries
 │   │       ├── system.py      ← Real-time host telemetry via psutil (Sprint 6)
-│   │       └── admin.py       ← User directory, quotas & account suspension (Sprint 6)
+│   │       ├── admin.py       ← User directory, quotas & account suspension (Sprint 6)
+│   │       ├── object_store.py ← Pluggable local filesystem / MinIO S3 storage (Sprint 10)
+│   │       └── backup.py      ← Portable .tar.gz DB + object backups & retention (Sprint 10)
 │   ├── alembic/               ← Alembic migration environment (Sprint 8)
 │   │   ├── env.py             ← Dynamic URL resolution, metadata & batch mode
 │   │   ├── script.py.mako     ← Migration revision template
@@ -332,6 +335,24 @@ db (PostgreSQL 16 Alpine, internal only — not published to host)
 
 ---
 
+## Cloud Infrastructure Services (Sprint 10)
+
+### 1. Pluggable Storage Backend (`object_store.py`)
+Both authenticated file routes (`/api/files/*`) and public share downloads (`/api/public/share/{token}/download`) delegate byte persistence to `get_storage_backend()`:
+- **`local` (default for non-Docker dev)**: user-isolated filesystem at `storage/<user_id>/<uuid>` with strict path-traversal rejection.
+- **`minio` (default in Docker Compose)**: S3-compatible object storage using the `minio` SDK, automatic bucket provisioning, and 64 KB streaming HTTP downloads.
+
+### 2. Portable Backups (`backup.py` & `backup_cli.py`)
+- Produces timestamped `backup-YYYYMMDDTHHMMSSZ.tar.gz` archives containing `manifest.json`, a database snapshot (`sqlite3.Connection.backup()` for SQLite; `pg_dump` or portable JSON export for PostgreSQL), and all objects from the active storage backend.
+- Retention policy (`BACKUP_RETENTION_COUNT`, default `7`) automatically prunes oldest archives.
+- Accessible both via CLI (`python -m app.core.backup_cli create|list|prune`) and admin-only REST routes (`/api/admin/backups`).
+
+### 3. Expanded Health Monitoring (`api/health.py`)
+- `GET /api/health` (public): checks both database connectivity and storage backend readiness alongside backup count/latest timestamp.
+- `GET /api/health/detailed` (admin-only): reports database dialect, storage backend endpoint/latency ms, and full backup retention stats.
+
+---
+
 ## Project Roadmap
 
 - [x] **Sprint 1** — Project Foundation & Architecture Setup
@@ -343,6 +364,6 @@ db (PostgreSQL 16 Alpine, internal only — not published to host)
 - [x] **Sprint 7** — File Sharing & Collaboration Subsystem (Public links, tokens, expiry)
 - [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic)
 - [x] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
-- [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)
+- [x] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)
 - [ ] **Sprint 11** — Automated Test Suites & Security Hardening (`pytest`, `vitest`, rate limits)
 - [ ] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document intelligence)

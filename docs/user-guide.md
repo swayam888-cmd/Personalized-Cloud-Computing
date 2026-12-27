@@ -1,7 +1,7 @@
 # 📘 User Guide: How to Run & Verify All Features
 
 **Personalized Cloud Infrastructure for Secure Data Storage and Management**  
-*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 9.*
+*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 10.*
 
 ---
 
@@ -18,6 +18,7 @@
    - [Sprint 7: File Sharing & Collaboration](#sprint-7-file-sharing--collaboration)
    - [Sprint 8: PostgreSQL & Database Migrations](#sprint-8-postgresql--database-migrations)
    - [Sprint 9: Docker & Containerized Infrastructure](#sprint-9-docker--containerized-infrastructure)
+   - [Sprint 10: Cloud Infrastructure Services (MinIO, Backups & Health)](#sprint-10-cloud-infrastructure-services-minio-backups--health)
 3. [Step-by-Step 10-Minute Verification Checklist](#3-step-by-step-10-minute-verification-checklist)
 4. [Troubleshooting & FAQs](#4-troubleshooting--faqs)
 
@@ -200,6 +201,20 @@ Run all commands below from the repository root (requires Docker Desktop / Docke
 | **SPA & Reverse Proxy** | Open `http://localhost:5173/dashboard` and upload a file on `/files`. | Deep routes load via Nginx SPA fallback, and `/api/` requests proxy cleanly to `backend:8000` with zero CORS errors. |
 | **Volume Persistence** | Run `docker compose down && docker compose up -d`. | Users, metadata (`postgres_data`), and uploaded files (`cloud_storage`) survive container recreation. |
 | **Admin Bootstrap (Docker)** | Run `docker compose exec backend python -m app.core.admin_cli list`. | Displays registered accounts inside PostgreSQL. |
+
+---
+
+### Sprint 10: Cloud Infrastructure Services (MinIO, Backups & Health)
+
+| Feature | How to Check | Expected Result |
+| :--- | :--- | :--- |
+| **Storage Backend Switching** | Set `STORAGE_BACKEND=local` (default dev) or `STORAGE_BACKEND=minio` (default Docker Compose) in `.env`. | Uploads, downloads, deletes, and public share links work seamlessly on either backend using the same `<user_id>/<uuid>` key. |
+| **MinIO Console (Docker)** | With Compose running, visit `http://127.0.0.1:9001`. | Opens MinIO web console showing the `cloud-files` bucket and stored object keys. |
+| **Expanded Public Health** | Visit `http://localhost:8000/api/health`. | Returns `status`, `database`, `storage` (`backend`, `status`), `backups` (`count`, `latest_backup`), and `version`. |
+| **Detailed Admin Health** | Call `GET /api/health/detailed` with an admin Bearer token. | Returns database dialect, storage endpoint/latency ms, and full backup retention stats. |
+| **Create Backup via CLI** | Run `cd backend && ./venv/bin/python -m app.core.backup_cli create`. | Produces `backend/backups/backup-<timestamp>Z.tar.gz` containing `manifest.json`, DB snapshot, and stored objects. |
+| **Admin Backup API** | Call `GET /api/admin/backups`, `POST /api/admin/backups`, `GET /api/admin/backups/{filename}/download`, or `DELETE /api/admin/backups/{filename}` as admin. | Lists, triggers, downloads, and deletes archives while logging `ADMIN_BACKUP` / `ADMIN_DELETE_BACKUP` events. |
+| **Retention Pruning** | Set `BACKUP_RETENTION_COUNT=7` (or run `python -m app.core.backup_cli prune --keep 3`). | Automatically removes older archives beyond the retention limit. |
 
 ---
 

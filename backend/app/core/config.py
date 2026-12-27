@@ -50,9 +50,21 @@ class Settings(BaseSettings):
     APP_NAME: str = "Personalized Cloud Computing"
 
     # Storage — file uploads
-    STORAGE_DIR: str = "storage"        # Root directory for user files
+    STORAGE_BACKEND: str = "local"       # "local" (filesystem) or "minio" (S3-compatible)
+    STORAGE_DIR: str = "storage"         # Root directory for local user files
     MAX_FILE_SIZE_MB: int = 50           # Max upload size per file
     DEFAULT_QUOTA_MB: int = 1024         # Default 1 GB quota per user
+
+    # MinIO / S3-compatible object storage (Sprint 10 — used when STORAGE_BACKEND=minio)
+    MINIO_ENDPOINT: str = "localhost:9000"
+    MINIO_ACCESS_KEY: str = "minioadmin"
+    MINIO_SECRET_KEY: str = "minioadmin"
+    MINIO_BUCKET: str = "cloud-files"
+    MINIO_SECURE: bool = False
+
+    # Backups (Sprint 10)
+    BACKUP_DIR: str = "backups"          # Archive directory (relative to backend/)
+    BACKUP_RETENTION_COUNT: int = 7      # Keep most recent N backup archives
 
     # ─── LAN Deployment (Sprint 5) ───────────────
     # HOST: "127.0.0.1" = localhost only, "0.0.0.0" = all interfaces (LAN)
@@ -91,6 +103,14 @@ class Settings(BaseSettings):
     def resolved_storage_dir(self) -> Path:
         """Resolve storage directory path relative to backend root."""
         path = Path(self.STORAGE_DIR)
+        if not path.is_absolute():
+            return BACKEND_DIR / path
+        return path
+
+    @property
+    def resolved_backup_dir(self) -> Path:
+        """Resolve backup archive directory path relative to backend root."""
+        path = Path(self.BACKUP_DIR)
         if not path.is_absolute():
             return BACKEND_DIR / path
         return path

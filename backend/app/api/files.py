@@ -24,7 +24,6 @@ UPLOAD NOTE:
 """
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status, Query
-from fastapi.responses import FileResponse as FastAPIFileResponse
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -243,11 +242,11 @@ def download_file(
             detail="Cannot download a folder",
         )
 
-    file_path = storage_service.get_file_path(db, user.id, file_id)
-    if file_path is None:
+    response = storage_service.get_download_response(file)
+    if response is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="File content not found on disk",
+            detail="File content not found in storage",
         )
 
     activity_service.log_activity(
@@ -258,11 +257,7 @@ def download_file(
         details=f"Downloaded '{file.name}'",
     )
 
-    return FastAPIFileResponse(
-        path=str(file_path),
-        filename=file.name,
-        media_type=file.mime_type or "application/octet-stream",
-    )
+    return response
 
 
 @router.get("/{file_id}/breadcrumbs")

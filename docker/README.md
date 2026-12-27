@@ -6,4 +6,6 @@ The core Compose stack lives at the repository root (`docker-compose.yml`) so yo
 - `frontend/Dockerfile`, `frontend/nginx.conf`, `frontend/.dockerignore` — multi-stage Node 22 → Nginx 1.27 Alpine image serving the React SPA and reverse-proxying `/api/` to `backend:8000`.
 - `.env.docker.example` — template for root `.env` variables consumed by `docker-compose.yml`.
 
-Service additions planned for Sprint 10 (MinIO object storage and automated backups) will extend this stack.
+Service extensions added in Sprint 10:
+- `minio` (`minio/minio:latest`) — S3-compatible object storage backed by the `minio_data` named volume, with its admin console bound to loopback (`127.0.0.1:9001`).
+- `cloud_backups` named volume mounted at `/app/backups` in `backend` for portable `.tar.gz` database + object backups.

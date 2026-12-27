@@ -29,13 +29,17 @@ import os
 import uuid
 import shutil
 from pathlib import Path
+from urllib.parse import quote
 
+from fastapi.responses import FileResponse as FastAPIFileResponse
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.file import File
 from app.models.user import User
+from app.services.object_store import get_storage_backend
 
 
 def _get_storage_root() -> Path:
@@ -286,20 +290,17 @@ async def save_uploaded_file(
             "Storage quota exceeded. Delete some files to free up space"
         )
 
-    # Save to disk with UUID filename
-    user_dir = _get_user_dir(user.id)
+    # Save to configured storage backend (local disk or MinIO) with UUID key
     unique_name = str(uuid.uuid4())
-    file_path = user_dir / unique_name
-
-    with open(file_path, "wb") as f:
-        f.write(content)
-
-    # Determine MIME type
+    relative_path = f"{user.id}/{unique_name}"
     mime_type = upload_file.content_type or "application/octet-stream"
 
-    # Create database record
-    # storage_path is relative: "<user_id>/<uuid>"
-    relative_path = f"{user.id}/{unique_name}"
+    get_storage_backend().put_object(
+        key=relative_path,
+        data=content,
+        size=file_size,
+        content_type=mime_type,
+    )
 
     db_file = File(
         name=upload_file.filename or "unnamed",
@@ -537,11 +538,9 @@ def delete_file(db: Session, user_id: int, file_id: int) -> bool:
         for child in children:
             delete_file(db, user_id, child.id)
 
-    # Delete physical file from disk
+    # Delete physical object from active storage backend (local disk or MinIO)
     if file.storage_path:
-        file_path = _get_storage_root() / file.storage_path
-        if file_path.exists():
-            file_path.unlink()
+        get_storage_backend().delete_object(file.storage_path)
 
     db.delete(file)
     db.commit()
@@ -551,19 +550,59 @@ def delete_file(db: Session, user_id: int, file_id: int) -> bool:
 
 def get_file_path(db: Session, user_id: int, file_id: int) -> Path | None:
     """
-    Get the absolute path to a file on disk (for downloads).
+    Get the absolute path to a file on local disk (for local backend callers).
 
-    Returns None if file not found, is a folder, or physical file is missing.
+    Returns None if file not found, is a folder, physical file is missing,
+    or the active backend is remote object storage (e.g., MinIO).
     """
     file = get_file(db, user_id, file_id)
     if file is None or file.is_folder or not file.storage_path:
         return None
 
-    file_path = _get_storage_root() / file.storage_path
-    if not file_path.exists():
+    return get_storage_backend().get_local_path(file.storage_path)
+
+
+def get_download_response(file: File):
+    """
+    Build a FastAPI download response for `file` from the active storage backend.
+
+    Returns:
+        - FileResponse for local filesystem storage
+        - StreamingResponse for MinIO / S3 object storage
+        - None if the underlying object does not exist
+    """
+    if file.is_folder or not file.storage_path:
         return None
 
-    return file_path
+    backend = get_storage_backend()
+    media_type = file.mime_type or "application/octet-stream"
+
+    local_path = backend.get_local_path(file.storage_path)
+    if local_path is not None:
+        return FastAPIFileResponse(
+            path=str(local_path),
+            filename=file.name,
+            media_type=media_type,
+        )
+
+    if not backend.object_exists(file.storage_path):
+        return None
+
+    safe_ascii = file.name.replace('"', "").replace("\r", "").replace("\n", "")
+    encoded_name = quote(file.name)
+    headers = {
+        "Content-Disposition": (
+            f'attachment; filename="{safe_ascii}"; filename*=UTF-8\'\'{encoded_name}'
+        )
+    }
+    if file.size_bytes is not None:
+        headers["Content-Length"] = str(file.size_bytes)
+
+    return StreamingResponse(
+        backend.iter_object_chunks(file.storage_path),
+        media_type=media_type,
+        headers=headers,
+    )
 
 
 def get_breadcrumbs(

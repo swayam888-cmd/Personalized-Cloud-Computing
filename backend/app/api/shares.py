@@ -22,12 +22,10 @@ designed for sharing files with people who don't have accounts.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status, Request
-from fastapi.responses import FileResponse as FastAPIFileResponse
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.core.security import get_current_user
-from app.core.config import settings
 from app.models.user import User
 from app.models.share_link import ShareLink
 from app.schemas.sharing import (
@@ -254,27 +252,15 @@ def download_shared_file(
             detail=error_msg,
         )
 
-    # Resolve the physical file path
-    # We need to use the file's storage_path directly since this is a
-    # public download — we can't use get_file_path which requires owner_id.
-    if not file.storage_path:
+    # Delegate download resolution to the active storage backend (local or MinIO)
+    response = storage_service.get_download_response(file)
+    if response is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="File content not found on disk",
+            detail="File content not found in storage",
         )
 
-    file_path = settings.resolved_storage_dir / file.storage_path
-    if not file_path.exists():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="File content not found on disk",
-        )
-
-    return FastAPIFileResponse(
-        path=str(file_path),
-        filename=file.name,
-        media_type=file.mime_type or "application/octet-stream",
-    )
+    return response
 
 
 # ═══════════════════════════════════════════════════════════

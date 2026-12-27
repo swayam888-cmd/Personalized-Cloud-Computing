@@ -34,7 +34,7 @@ COPY entrypoint.sh ./entrypoint.sh
 # Pre-create storage directory with non-root ownership so fresh named volumes
 # inherit writable permissions automatically
 RUN chmod +x /app/entrypoint.sh \
-    && mkdir -p /app/storage \
+    && mkdir -p /app/storage /app/backups \
     && chown -R appuser:appgroup /app
 
 USER appuser

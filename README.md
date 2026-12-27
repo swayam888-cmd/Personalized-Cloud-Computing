@@ -71,7 +71,7 @@ Personalized-Cloud-Computing/
 │   └── package.json
 ├── docs/                # Project documentation
 │   ├── architecture.md  # Architecture design & system layers
-│   ├── user-guide.md    # Complete User & Feature Testing Guide (Sprints 1-9)
+│   ├── user-guide.md    # Complete User & Feature Testing Guide (Sprints 1-10)
 │   └── lan-setup.md     # Multi-device LAN deployment guide
 ├── docker/              # Container notes & Sprint 10+ extensions
 ├── docker-compose.yml   # Full stack: PostgreSQL + FastAPI + Nginx (Sprint 9)
@@ -172,7 +172,7 @@ For complete firewall, router, and troubleshooting instructions, see [docs/lan-s
 - [x] **Sprint 7** — File Sharing & Collaboration (share links, expiration, passwords)
 - [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic migrations)
 - [x] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
-- [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO object storage, backups, health monitoring)
+- [x] **Sprint 10** — Cloud Infrastructure Services (MinIO object storage, backups, health monitoring)
 - [ ] **Sprint 11** — Testing & Security Hardening (test suites, rate limiting, security headers)
 - [ ] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document assistance)
 
