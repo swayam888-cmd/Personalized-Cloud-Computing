@@ -1,7 +1,7 @@
 # 📘 User Guide: How to Run & Verify All Features
 
 **Personalized Cloud Infrastructure for Secure Data Storage and Management**  
-*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 8.*
+*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 9.*
 
 ---
 
@@ -17,6 +17,7 @@
    - [Sprint 6: Administration & Resource Monitoring](#sprint-6-administration--resource-monitoring)
    - [Sprint 7: File Sharing & Collaboration](#sprint-7-file-sharing--collaboration)
    - [Sprint 8: PostgreSQL & Database Migrations](#sprint-8-postgresql--database-migrations)
+   - [Sprint 9: Docker & Containerized Infrastructure](#sprint-9-docker--containerized-infrastructure)
 3. [Step-by-Step 10-Minute Verification Checklist](#3-step-by-step-10-minute-verification-checklist)
 4. [Troubleshooting & FAQs](#4-troubleshooting--faqs)
 
@@ -182,6 +183,23 @@ Run all commands below from the `backend/` directory with your virtual environme
 | **Schema Drift Check** | Run `alembic check`. | Outputs `No new upgrade operations detected.` confirming ORM models match migrations. |
 | **PostgreSQL Offline DDL** | Run `alembic -x db_url=postgresql://user:pass@localhost:5432/cloud_db upgrade head --sql`. | Prints valid PostgreSQL DDL (`BIGINT`, `BOOLEAN`, `CASCADE` FKs, unique indexes) without requiring a live server. |
 | **Rollback Verification** | Run `alembic downgrade base` on a disposable test database. | Cleanly drops all four tables in reverse dependency order. |
+
+---
+
+### Sprint 9: Docker & Containerized Infrastructure
+
+Run all commands below from the repository root (requires Docker Desktop / Docker Engine running):
+
+| Feature | How to Check | Expected Result |
+| :--- | :--- | :--- |
+| **Environment Setup** | Run `cp .env.docker.example .env` and set strong `POSTGRES_PASSWORD` and `SECRET_KEY` values. | `.env` stays untracked (ignored by `.gitignore`) and supplies runtime config to Compose. |
+| **Compose Validation** | Run `docker compose config --quiet`. | Exits with code `0` and no schema/variable warnings. |
+| **Build & Start Stack** | Run `docker compose up --build -d`. | Starts `cloud-db` (Postgres 16), `cloud-backend` (FastAPI + Alembic), and `cloud-frontend` (Nginx) in healthy order. |
+| **Container Health** | Run `docker compose ps`. | All three services show status `Up ... (healthy)`. |
+| **Auto-Migrations** | Run `docker compose logs backend`. | Shows `[entrypoint] Running database migrations (alembic upgrade head)...` before Uvicorn startup. |
+| **SPA & Reverse Proxy** | Open `http://localhost:5173/dashboard` and upload a file on `/files`. | Deep routes load via Nginx SPA fallback, and `/api/` requests proxy cleanly to `backend:8000` with zero CORS errors. |
+| **Volume Persistence** | Run `docker compose down && docker compose up -d`. | Users, metadata (`postgres_data`), and uploaded files (`cloud_storage`) survive container recreation. |
+| **Admin Bootstrap (Docker)** | Run `docker compose exec backend python -m app.core.admin_cli list`. | Displays registered accounts inside PostgreSQL. |
 
 ---
 

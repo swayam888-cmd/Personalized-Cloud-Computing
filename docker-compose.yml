@@ -1,0 +1,97 @@
+# Personalized Cloud Computing — Docker Compose Stack
+#
+# Services:
+#   db       — PostgreSQL 16 (persistent named volume, internal network only)
+#   backend  — FastAPI + Alembic migrations (runs `alembic upgrade head` on start)
+#   frontend — React/Vite static bundle served by Nginx (proxies /api/ -> backend)
+#
+# Quick start:
+#   cp .env.docker.example .env    # customize SECRET_KEY & POSTGRES_PASSWORD
+#   docker compose up --build -d
+#   Visit http://localhost:5173 (or http://<LAN_IP>:5173 from other devices)
+#
+# Stop (keeping data):  docker compose down
+# Stop + wipe volumes:  docker compose down -v   (DESTROYS DB & uploaded files!)
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cloud-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cloud_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cloud_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-cloud_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - cloud_net
+    # Intentionally NOT published to host network for security.
+    # Uncomment for local debugging only:
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cloud_user} -d ${POSTGRES_DB:-cloud_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cloud-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cloud_user}:${POSTGRES_PASSWORD:-cloud_pass}@db:5432/${POSTGRES_DB:-cloud_db}
+      SECRET_KEY: ${SECRET_KEY:-change-me-before-production}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      DEBUG: ${DEBUG:-false}
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      FRONTEND_PORT: ${FRONTEND_PORT:-5173}
+      LAN_MODE: ${LAN_MODE:-true}
+      STORAGE_DIR: /app/storage
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-50}
+      DEFAULT_QUOTA_MB: ${DEFAULT_QUOTA_MB:-1024}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-10}
+      DB_POOL_RECYCLE: ${DB_POOL_RECYCLE:-1800}
+      AUTO_CREATE_TABLES: "false"
+      RUN_MIGRATIONS: "true"
+    volumes:
+      - cloud_storage:/app/storage
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    networks:
+      - cloud_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Use same-origin requests so Nginx proxies /api/ to backend:8000
+        VITE_API_URL: relative
+    container_name: cloud-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    networks:
+      - cloud_net
+
+volumes:
+  postgres_data:
+  cloud_storage:
+
+networks:
+  cloud_net:
+    driver: bridge

@@ -1,0 +1,14 @@
+# Keep local virtualenvs, secrets, SQLite DBs, and user uploads out of images
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.db
+*.sqlite3
+storage/
+.env
+.env.*
+!.env.example
+.DS_Store
+.git

@@ -102,6 +102,9 @@ Personalized-Cloud-Computing/
 │   │       └── 0001_initial_schema.py ← Baseline schema (users, files, activities, share_links)
 │   ├── alembic.ini            ← Alembic CLI config (credentials kept in .env)
 │   ├── requirements.txt
+│   ├── Dockerfile             ← Non-root Python 3.12 FastAPI image (Sprint 9)
+│   ├── entrypoint.sh          ← Auto-runs Alembic migrations then execs Uvicorn
+│   ├── .dockerignore
 │   ├── .env.example
 │   └── .env
 ├── frontend/
@@ -143,11 +146,17 @@ Personalized-Cloud-Computing/
 │   │   └── index.css          ← Tailwind CSS v4 design system
 │   ├── index.html
 │   ├── vite.config.js         ← Vite dev server (host: '0.0.0.0')
+│   ├── Dockerfile             ← Multi-stage Node 22 -> Nginx 1.27 Alpine image (Sprint 9)
+│   ├── nginx.conf             ← SPA fallback + /api/ reverse proxy to backend
+│   ├── .dockerignore
 │   └── package.json
 ├── docs/
 │   ├── architecture.md        ← This file
+│   ├── user-guide.md          ← Feature verification & operational guide
 │   └── lan-setup.md           ← LAN deployment & multi-device access guide
-├── docker/                    ← Docker configs (Sprint 9+)
+├── docker/                    ← Container notes & future Sprint 10+ extensions
+├── docker-compose.yml         ← PostgreSQL 16 + FastAPI + Nginx stack (Sprint 9)
+├── .env.docker.example        ← Environment template for Docker Compose
 ├── .gitignore
 └── README.md
 ```
@@ -297,6 +306,32 @@ alembic upgrade head  ──►  SQLite (batch mode) / PostgreSQL (QueuePool)
 
 ---
 
+## Containerized Infrastructure (Sprint 9)
+
+### Service Topology (`docker-compose.yml`)
+```
+LAN / Browser Client (localhost:5173 or <LAN_IP>:5173)
+       ↓ HTTP
+frontend (Nginx 1.27 Alpine, :80 ← host :5173)
+  ├── Static SPA bundle (React/Vite build with VITE_API_URL=relative)
+  └── /api/* reverse proxy (streaming, client_max_body_size 60m)
+       ↓ internal bridge network (cloud_net)
+backend (Python 3.12 slim, non-root appuser, :8000)
+  ├── entrypoint.sh runs `alembic upgrade head`, then execs Uvicorn
+  ├── cloud_storage volume mounted at /app/storage
+       ↓ internal bridge network (cloud_net)
+db (PostgreSQL 16 Alpine, internal only — not published to host)
+  └── postgres_data volume mounted at /var/lib/postgresql/data
+```
+
+### Key Hardening & Operational Choices
+- **Non-root backend**: `backend/Dockerfile` runs Uvicorn as `appuser` (UID `10001`), owning `/app/storage` so mounted volumes inherit writable permissions.
+- **Same-origin API proxy**: building the frontend with `VITE_API_URL=relative` keeps API calls on the same origin as the Nginx container, avoiding CORS issues on LAN/mobile clients.
+- **Ordered startup**: `depends_on` with `condition: service_healthy` ensures Postgres is ready before Alembic runs, and backend passes `/api/health` before Nginx starts serving.
+- **Data durability**: database state (`postgres_data`) and uploaded files (`cloud_storage`) live in named Docker volumes independent of container rebuilds.
+
+---
+
 ## Project Roadmap
 
 - [x] **Sprint 1** — Project Foundation & Architecture Setup
@@ -307,7 +342,7 @@ alembic upgrade head  ──►  SQLite (batch mode) / PostgreSQL (QueuePool)
 - [x] **Sprint 6** — Administration & Resource Monitoring (`psutil` CPU/RAM/Disk metrics, User mgmt)
 - [x] **Sprint 7** — File Sharing & Collaboration Subsystem (Public links, tokens, expiry)
 - [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic)
-- [ ] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
+- [x] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)
 - [ ] **Sprint 11** — Automated Test Suites & Security Hardening (`pytest`, `vitest`, rate limits)
 - [ ] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document intelligence)

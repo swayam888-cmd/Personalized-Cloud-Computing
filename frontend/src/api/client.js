@@ -42,12 +42,19 @@ import axios from 'axios'
  *
  * Priority:
  * 1. VITE_API_URL environment variable (set in .env or at build time)
- * 2. Same hostname as the current page, port 8000
+ *    - Pass "relative" (or "/" / "") to force same-origin requests through
+ *      a reverse proxy (used by the Docker Nginx production image).
+ * 2. In development (Vite dev server), use relative URL via Vite /api proxy
+ * 3. Fallback for standalone production preview: same hostname, port 8000
  */
 function resolveApiUrl() {
   // 1. Check for manual override via environment variable
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL
+  const envUrl = import.meta.env.VITE_API_URL
+  if (envUrl !== undefined) {
+    if (envUrl === '' || envUrl === '/' || envUrl === 'relative') {
+      return ''
+    }
+    return envUrl.replace(/\/+$/, '')
   }
 
   // 2. In development (Vite dev server), use relative URL (empty string).

@@ -56,6 +56,8 @@ Personalized-Cloud-Computing/
 │   │   └── versions/    # Versioned schema revisions
 │   ├── alembic.ini      # Alembic configuration
 │   ├── requirements.txt
+│   ├── Dockerfile       # Non-root Python 3.12 FastAPI image (Sprint 9)
+│   ├── entrypoint.sh    # Runs Alembic migrations then execs Uvicorn
 │   └── .env.example
 ├── frontend/            # React + Vite application
 │   ├── src/
@@ -63,13 +65,17 @@ Personalized-Cloud-Computing/
 │   │   ├── components/  # Reusable widgets & admin monitoring/user controls
 │   │   ├── pages/       # Dashboard, Files, Admin, Login, Signup
 │   │   └── index.css    # Tailwind CSS v4 design system
+│   ├── Dockerfile       # Multi-stage Node 22 -> Nginx 1.27 Alpine image (Sprint 9)
+│   ├── nginx.conf       # SPA fallback + /api/ reverse proxy to backend
 │   ├── vite.config.js   # Dev server configured for 0.0.0.0 binding & API proxy
 │   └── package.json
 ├── docs/                # Project documentation
 │   ├── architecture.md  # Architecture design & system layers
-│   ├── user-guide.md    # Complete User & Feature Testing Guide (Sprints 1-6)
+│   ├── user-guide.md    # Complete User & Feature Testing Guide (Sprints 1-9)
 │   └── lan-setup.md     # Multi-device LAN deployment guide
-├── docker/              # Docker configs (Sprint 9+)
+├── docker/              # Container notes & Sprint 10+ extensions
+├── docker-compose.yml   # Full stack: PostgreSQL + FastAPI + Nginx (Sprint 9)
+├── .env.docker.example  # Root env template for Docker Compose
 ├── .gitignore
 └── README.md
 ```
@@ -83,6 +89,18 @@ Personalized-Cloud-Computing/
 - Python 3.10+
 - Node.js 18+
 - npm 9+
+
+### Docker Compose Setup (Recommended)
+
+```bash
+cp .env.docker.example .env      # customize POSTGRES_PASSWORD & SECRET_KEY
+docker compose up --build -d
+```
+
+Visit **http://localhost:5173** (or **http://<YOUR_LAN_IP>:5173** on your local network).  
+Backend API docs are available at **http://localhost:8000/docs**.
+
+### Manual Local Development
 
 ### Backend Setup
 
@@ -153,7 +171,7 @@ For complete firewall, router, and troubleshooting instructions, see [docs/lan-s
 - [x] **Sprint 6** — Administration & Resource Monitoring (admin dashboard, user mgmt, psutil)
 - [x] **Sprint 7** — File Sharing & Collaboration (share links, expiration, passwords)
 - [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic migrations)
-- [ ] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
+- [x] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO object storage, backups, health monitoring)
 - [ ] **Sprint 11** — Testing & Security Hardening (test suites, rate limiting, security headers)
 - [ ] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document assistance)
