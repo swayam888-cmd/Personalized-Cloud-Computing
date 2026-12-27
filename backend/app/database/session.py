@@ -31,12 +31,24 @@ from app.core.config import settings
 
 # ─── Engine ──────────────────────────────────────────────
 # The engine manages the actual database connection(s).
-# connect_args={"check_same_thread": False} is only needed for SQLite
-# because SQLite doesn't allow multiple threads to use the same connection.
+# - SQLite: requires check_same_thread=False because FastAPI handles requests
+#   across worker threads. Pooling args like pool_size don't apply to SQLite's
+#   default file-based pool.
+# - PostgreSQL: uses SQLAlchemy QueuePool with pool_pre_ping to gracefully
+#   recover from dropped/idle connections across container or DB restarts.
 db_url = settings.resolved_database_url
 engine_kwargs = {}
-if db_url.startswith("sqlite"):
+if settings.is_sqlite:
     engine_kwargs["connect_args"] = {"check_same_thread": False}
+else:
+    engine_kwargs.update(
+        {
+            "pool_pre_ping": True,
+            "pool_size": settings.DB_POOL_SIZE,
+            "max_overflow": settings.DB_MAX_OVERFLOW,
+            "pool_recycle": settings.DB_POOL_RECYCLE,
+        }
+    )
 
 engine = create_engine(db_url, **engine_kwargs)
 

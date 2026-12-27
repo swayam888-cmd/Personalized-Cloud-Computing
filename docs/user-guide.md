@@ -1,7 +1,7 @@
 # 📘 User Guide: How to Run & Verify All Features
 
 **Personalized Cloud Infrastructure for Secure Data Storage and Management**  
-*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 7.*
+*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 8.*
 
 ---
 
@@ -16,6 +16,7 @@
    - [Sprint 5: LAN Multi-Device Deployment](#sprint-5-lan-multi-device-deployment)
    - [Sprint 6: Administration & Resource Monitoring](#sprint-6-administration--resource-monitoring)
    - [Sprint 7: File Sharing & Collaboration](#sprint-7-file-sharing--collaboration)
+   - [Sprint 8: PostgreSQL & Database Migrations](#sprint-8-postgresql--database-migrations)
 3. [Step-by-Step 10-Minute Verification Checklist](#3-step-by-step-10-minute-verification-checklist)
 4. [Troubleshooting & FAQs](#4-troubleshooting--faqs)
 
@@ -166,6 +167,21 @@ Navigate to the **Dashboard** page (`http://localhost:5173/dashboard`):
 | **Manage Shared Links** | Click **Shared** in the top navigation bar (or visit `/shares`). | Dedicated control dashboard lists all active/expired/revoked share links with download counts and actions. |
 | **Instant Link Revocation** | On `/shares`, click the **Revoke** icon on an active share link. | Status changes to `Revoked` and any subsequent access to the public URL immediately returns 404/error. |
 | **Audit Trail Integration** | Check the Activity Timeline on `/dashboard`. | Every share link creation and revocation is recorded (`SHARE`, `REVOKE_SHARE`) in the audit log. |
+
+---
+
+### Sprint 8: PostgreSQL & Database Migrations
+
+Run all commands below from the `backend/` directory with your virtual environment activated:
+
+| Feature | How to Check | Expected Result |
+| :--- | :--- | :--- |
+| **PostgreSQL Configuration** | Set `DATABASE_URL=postgresql://user:pass@localhost:5432/cloud_db` in `backend/.env` (optional tuning: `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_RECYCLE`). | Engine enables `QueuePool` with `pool_pre_ping=True` and disables auto `create_all()` so Alembic manages the schema. |
+| **Fresh Migration Run** | Run `alembic upgrade head` against an empty database. | Creates `users`, `files`, `activities`, `share_links`, and `alembic_version` tables with all indexes and foreign keys. |
+| **Existing SQLite Adoption** | On a pre-Alembic `cloud.db`, run `alembic stamp head`. | Marks the existing database at `0001_initial_schema` without altering data. |
+| **Schema Drift Check** | Run `alembic check`. | Outputs `No new upgrade operations detected.` confirming ORM models match migrations. |
+| **PostgreSQL Offline DDL** | Run `alembic -x db_url=postgresql://user:pass@localhost:5432/cloud_db upgrade head --sql`. | Prints valid PostgreSQL DDL (`BIGINT`, `BOOLEAN`, `CASCADE` FKs, unique indexes) without requiring a live server. |
+| **Rollback Verification** | Run `alembic downgrade base` on a disposable test database. | Cleanly drops all four tables in reverse dependency order. |
 
 ---
 

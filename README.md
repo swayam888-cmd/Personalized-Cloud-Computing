@@ -47,10 +47,14 @@ Personalized-Cloud-Computing/
 │   │   ├── api/         # Route handlers (auth, files, activity, network, admin)
 │   │   ├── core/        # Config, security, networking & admin CLI utilities
 │   │   ├── database/    # DB engine, session setup
-│   │   ├── models/      # SQLAlchemy models (User, File, Activity)
-│   │   ├── schemas/     # Pydantic validation schemas (auth, files, admin)
-│   │   ├── services/    # Business logic, storage, activity, system & admin
+│   │   ├── models/      # SQLAlchemy models (User, File, Activity, ShareLink)
+│   │   ├── schemas/     # Pydantic validation schemas (auth, files, admin, sharing)
+│   │   ├── services/    # Business logic, storage, activity, system, admin, sharing
 │   │   └── main.py      # App entry point, lifecycle & CORS
+│   ├── alembic/         # Database migrations (Sprint 8)
+│   │   ├── env.py       # Dynamic DB URL & metadata wiring
+│   │   └── versions/    # Versioned schema revisions
+│   ├── alembic.ini      # Alembic configuration
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/            # React + Vite application
@@ -148,7 +152,7 @@ For complete firewall, router, and troubleshooting instructions, see [docs/lan-s
 - [x] **Sprint 5** — LAN Private Cloud Deployment (multi-device access, LAN IP detection, network status widget)
 - [x] **Sprint 6** — Administration & Resource Monitoring (admin dashboard, user mgmt, psutil)
 - [x] **Sprint 7** — File Sharing & Collaboration (share links, expiration, passwords)
-- [ ] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic migrations)
+- [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic migrations)
 - [ ] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO object storage, backups, health monitoring)
 - [ ] **Sprint 11** — Testing & Security Hardening (test suites, rate limiting, security headers)

@@ -31,6 +31,13 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "sqlite:///./cloud.db"
+    # Connection pool tuning (used for PostgreSQL; ignored by SQLite)
+    DB_POOL_SIZE: int = 5
+    DB_MAX_OVERFLOW: int = 10
+    DB_POOL_RECYCLE: int = 1800
+    # When False, non-SQLite databases rely on Alembic migrations instead of
+    # automatic Base.metadata.create_all() at startup.
+    AUTO_CREATE_TABLES: bool = False
 
     # Security — JWT Authentication
     SECRET_KEY: str = "change-me-before-production"
@@ -66,11 +73,19 @@ class Settings(BaseSettings):
 
     @property
     def resolved_database_url(self) -> str:
-        """Resolve relative SQLite path to the backend directory."""
-        if self.DATABASE_URL.startswith("sqlite:///./"):
-            rel_path = self.DATABASE_URL.replace("sqlite:///./", "")
+        """Resolve relative SQLite paths and normalize legacy Postgres URLs."""
+        url = self.DATABASE_URL
+        if url.startswith("postgres://"):
+            return "postgresql://" + url[len("postgres://"):]
+        if url.startswith("sqlite:///./"):
+            rel_path = url.replace("sqlite:///./", "")
             return f"sqlite:///{BACKEND_DIR / rel_path}"
-        return self.DATABASE_URL
+        return url
+
+    @property
+    def is_sqlite(self) -> bool:
+        """Return True when configured with a SQLite database URL."""
+        return self.resolved_database_url.startswith("sqlite")
 
     @property
     def resolved_storage_dir(self) -> Path:

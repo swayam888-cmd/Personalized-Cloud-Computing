@@ -95,6 +95,12 @@ Personalized-Cloud-Computing/
 │   │       ├── activity.py    ← Audit log generation & analytics queries
 │   │       ├── system.py      ← Real-time host telemetry via psutil (Sprint 6)
 │   │       └── admin.py       ← User directory, quotas & account suspension (Sprint 6)
+│   ├── alembic/               ← Alembic migration environment (Sprint 8)
+│   │   ├── env.py             ← Dynamic URL resolution, metadata & batch mode
+│   │   ├── script.py.mako     ← Migration revision template
+│   │   └── versions/
+│   │       └── 0001_initial_schema.py ← Baseline schema (users, files, activities, share_links)
+│   ├── alembic.ini            ← Alembic CLI config (credentials kept in .env)
 │   ├── requirements.txt
 │   ├── .env.example
 │   └── .env
@@ -266,6 +272,31 @@ Browser Download Dialog
 
 ---
 
+## Database Migrations & PostgreSQL Readiness (Sprint 8)
+
+### 1. Dialect-Aware Engine Configuration
+`backend/app/database/session.py` configures SQLAlchemy automatically based on `DATABASE_URL`:
+- **SQLite (dev)**: passes `check_same_thread=False` and runs `Base.metadata.create_all()` at startup for zero-config local setup.
+- **PostgreSQL (prod)**: normalizes legacy `postgres://` URLs to `postgresql://`, enables `pool_pre_ping=True`, and configures `pool_size`, `max_overflow`, and `pool_recycle` via `.env`. Schema creation is delegated to Alembic (`AUTO_CREATE_TABLES=false`).
+
+### 2. Alembic Migration Pipeline
+```
+SQLAlchemy Models (users, files, activities, share_links)
+       ↓ app.models -> Base.metadata
+alembic/env.py (reads DATABASE_URL from app.core.config)
+       ↓
+alembic upgrade head  ──►  SQLite (batch mode) / PostgreSQL (QueuePool)
+```
+- **No hardcoded credentials**: `alembic.ini` leaves `sqlalchemy.url` blank; `env.py` loads `settings.resolved_database_url` and escapes `%` for ConfigParser safety.
+- **Baseline revision**: `0001_initial_schema.py` creates `users`, `files`, `activities`, and `share_links` with `BigInteger` byte columns, cascading foreign keys, and indexes matching the ORM models.
+- **Common commands** (run from `backend/`):
+  - `alembic upgrade head` — apply all migrations
+  - `alembic downgrade -1` — roll back latest revision
+  - `alembic revision --autogenerate -m "describe change"` — generate new migration
+  - `alembic stamp head` — mark an existing pre-Alembic SQLite database as migrated
+
+---
+
 ## Project Roadmap
 
 - [x] **Sprint 1** — Project Foundation & Architecture Setup
@@ -275,7 +306,7 @@ Browser Download Dialog
 - [x] **Sprint 5** — LAN Private Cloud Deployment (0.0.0.0 binding, Network Info, Multi-device UI)
 - [x] **Sprint 6** — Administration & Resource Monitoring (`psutil` CPU/RAM/Disk metrics, User mgmt)
 - [x] **Sprint 7** — File Sharing & Collaboration Subsystem (Public links, tokens, expiry)
-- [ ] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic)
+- [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic)
 - [ ] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [ ] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)
 - [ ] **Sprint 11** — Automated Test Suites & Security Hardening (`pytest`, `vitest`, rate limits)

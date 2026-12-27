@@ -61,7 +61,13 @@ async def lifespan(app: FastAPI):
     This is fine for development with SQLite. In production with
     PostgreSQL, we'll use Alembic migrations instead.
     """
-    Base.metadata.create_all(bind=engine)
+    if settings.is_sqlite or settings.AUTO_CREATE_TABLES:
+        Base.metadata.create_all(bind=engine)
+    else:
+        logger.info(
+            "Skipping automatic table creation for non-SQLite database; "
+            "run 'alembic upgrade head' from backend/ to apply migrations."
+        )
 
     # ── Sprint 5: Log LAN accessibility info at startup ──
     if settings.LAN_MODE:
