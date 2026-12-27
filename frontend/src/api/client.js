@@ -47,9 +47,12 @@ import axios from 'axios'
  * 2. In development (Vite dev server), use relative URL via Vite /api proxy
  * 3. Fallback for standalone production preview: same hostname, port 8000
  */
-function resolveApiUrl() {
+export function resolveApiUrl(
+  envUrl = import.meta.env.VITE_API_URL,
+  isDev = import.meta.env.DEV,
+  loc = typeof window !== 'undefined' ? window.location : undefined,
+) {
   // 1. Check for manual override via environment variable
-  const envUrl = import.meta.env.VITE_API_URL
   if (envUrl !== undefined) {
     if (envUrl === '' || envUrl === '/' || envUrl === 'relative') {
       return ''
@@ -63,14 +66,14 @@ function resolveApiUrl() {
   // - Cross-origin (CORS) preflight blocks on mobile
   // - Firewall/network port 8000 access restrictions
   // - IP/hostname mismatches (e.g. .local vs LAN IP)
-  if (import.meta.env.DEV) {
+  if (isDev) {
     return ''
   }
 
   // 3. Fallback for production preview
-  if (typeof window !== 'undefined' && window.location) {
-    const protocol = window.location.protocol
-    const hostname = window.location.hostname
+  if (loc) {
+    const protocol = loc.protocol
+    const hostname = loc.hostname
     return `${protocol}//${hostname}:8000`
   }
 

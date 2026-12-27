@@ -44,6 +44,15 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
+    # Security Hardening & Rate Limiting (Sprint 11)
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_WINDOW_SECONDS: int = 60
+    RATE_LIMIT_AUTH_REQUESTS: int = 20          # /api/auth/login & /register
+    RATE_LIMIT_PUBLIC_SHARE_REQUESTS: int = 30  # /api/public/share/*
+    RATE_LIMIT_DEFAULT_REQUESTS: int = 120      # General /api/* endpoints
+    # Trust X-Real-IP / X-Forwarded-For / X-Forwarded-Proto only behind Nginx
+    TRUST_PROXY_HEADERS: bool = False
+
     # App
     DEBUG: bool = True
     APP_VERSION: str = "0.1.0"

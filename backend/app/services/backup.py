@@ -28,6 +28,7 @@ import sqlite3
 import subprocess
 import tarfile
 import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -81,7 +82,9 @@ def _export_tables_json(dest_path: Path) -> dict[str, int]:
 
 def _backup_sqlite(db_path: Path, dest_path: Path) -> None:
     """Create a consistent online snapshot of a SQLite database file."""
-    with sqlite3.connect(str(db_path)) as src, sqlite3.connect(str(dest_path)) as dst:
+    with closing(sqlite3.connect(str(db_path))) as src, closing(
+        sqlite3.connect(str(dest_path))
+    ) as dst:
         src.backup(dst)
 
 

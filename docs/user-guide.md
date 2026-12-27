@@ -1,7 +1,7 @@
 # 📘 User Guide: How to Run & Verify All Features
 
 **Personalized Cloud Infrastructure for Secure Data Storage and Management**  
-*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 10.*
+*Comprehensive operational manual and feature testing guide covering Sprint 1 through Sprint 11.*
 
 ---
 
@@ -19,6 +19,7 @@
    - [Sprint 8: PostgreSQL & Database Migrations](#sprint-8-postgresql--database-migrations)
    - [Sprint 9: Docker & Containerized Infrastructure](#sprint-9-docker--containerized-infrastructure)
    - [Sprint 10: Cloud Infrastructure Services (MinIO, Backups & Health)](#sprint-10-cloud-infrastructure-services-minio-backups--health)
+   - [Sprint 11: Testing & Security Hardening](#sprint-11-testing--security-hardening)
 3. [Step-by-Step 10-Minute Verification Checklist](#3-step-by-step-10-minute-verification-checklist)
 4. [Troubleshooting & FAQs](#4-troubleshooting--faqs)
 
@@ -215,6 +216,18 @@ Run all commands below from the repository root (requires Docker Desktop / Docke
 | **Create Backup via CLI** | Run `cd backend && ./venv/bin/python -m app.core.backup_cli create`. | Produces `backend/backups/backup-<timestamp>Z.tar.gz` containing `manifest.json`, DB snapshot, and stored objects. |
 | **Admin Backup API** | Call `GET /api/admin/backups`, `POST /api/admin/backups`, `GET /api/admin/backups/{filename}/download`, or `DELETE /api/admin/backups/{filename}` as admin. | Lists, triggers, downloads, and deletes archives while logging `ADMIN_BACKUP` / `ADMIN_DELETE_BACKUP` events. |
 | **Retention Pruning** | Set `BACKUP_RETENTION_COUNT=7` (or run `python -m app.core.backup_cli prune --keep 3`). | Automatically removes older archives beyond the retention limit. |
+
+---
+
+### Sprint 11: Testing & Security Hardening
+
+| Feature | How to Check | Expected Result |
+| :--- | :--- | :--- |
+| **Security Headers** | Run `curl -I http://localhost:8000/api/health`. | Includes `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and `Content-Security-Policy` (skipped on `/docs`). |
+| **Rate Limiting** | Send >20 requests/min to `/api/auth/login`. | Returns HTTP `429 Too Many Requests` with `Retry-After` and `X-RateLimit-Remaining: 0`. |
+| **Backend Test Suite (built-in)** | Run `cd backend && ./venv/bin/python -m unittest discover -s tests -v`. | All auth, security, storage, MinIO streaming, sharing, admin RBAC, and backup tests pass in isolated temp directories. |
+| **Backend Test Suite (pytest)** | Install `pip install -r requirements-dev.txt`, then run `pytest`. | Runs the exact same test suite via pytest. |
+| **Frontend Test Suite (Vitest)** | Run `cd frontend && npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom && npm test`. | Runs `client.test.js` and `ProtectedRoute.test.jsx` via Vitest + React Testing Library. |
 
 ---
 

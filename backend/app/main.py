@@ -28,6 +28,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
 from app.database.session import Base, engine
 from app.api.health import router as health_router
 from app.api.auth import router as auth_router
@@ -61,6 +62,12 @@ async def lifespan(app: FastAPI):
     This is fine for development with SQLite. In production with
     PostgreSQL, we'll use Alembic migrations instead.
     """
+    if not settings.DEBUG and settings.SECRET_KEY == "change-me-before-production":
+        logger.warning(
+            "SECURITY WARNING: SECRET_KEY is using the insecure default value "
+            "while DEBUG=false. Set a strong random SECRET_KEY in your environment!"
+        )
+
     if settings.is_sqlite or settings.AUTO_CREATE_TABLES:
         Base.metadata.create_all(bind=engine)
     else:
@@ -96,6 +103,14 @@ app = FastAPI(
     redoc_url="/redoc",     # ReDoc at http://localhost:8000/redoc
     lifespan=lifespan,
 )
+
+# ─── Security & Rate-Limiting Middleware (Sprint 11) ────
+# Starlette executes middleware LIFO:
+#   Request:  CORS -> SecurityHeaders -> RateLimit -> Route
+#   Response: Route -> RateLimit -> SecurityHeaders -> CORS
+# Adding RateLimit first ensures even 429 replies carry security & CORS headers.
+app.add_middleware(RateLimitMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # ─── CORS Middleware ─────────────────────────────────────
 # Allow the React dev server to make API calls.

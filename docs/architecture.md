@@ -70,7 +70,8 @@ Personalized-Cloud-Computing/
 │   │   │   ├── security.py    ← Bcrypt password hashing, JWT & require_admin guard
 │   │   │   ├── network.py     ← Socket-based LAN IP auto-detection (Sprint 5)
 │   │   │   ├── admin_cli.py   ← Admin bootstrap & account promotion CLI (Sprint 6)
-│   │   │   └── backup_cli.py  ← Backup creation/listing/pruning CLI (Sprint 10)
+│   │   │   ├── backup_cli.py  ← Backup creation/listing/pruning CLI (Sprint 10)
+│   │   │   └── middleware.py  ← Security headers & sliding-window rate limiter (Sprint 11)
 │   │   ├── database/          ← Database engine & session
 │   │   │   ├── __init__.py
 │   │   │   └── session.py     ← SQLAlchemy sessionmaker & Base
@@ -105,6 +106,9 @@ Personalized-Cloud-Computing/
 │   │       └── 0001_initial_schema.py ← Baseline schema (users, files, activities, share_links)
 │   ├── alembic.ini            ← Alembic CLI config (credentials kept in .env)
 │   ├── requirements.txt
+│   ├── requirements-dev.txt   ← Test dependencies (`pytest`, `httpx`) (Sprint 11)
+│   ├── pytest.ini             ← pytest configuration (Sprint 11)
+│   ├── tests/                 ← Isolated unittest/pytest integration test suite (Sprint 11)
 │   ├── Dockerfile             ← Non-root Python 3.12 FastAPI image (Sprint 9)
 │   ├── entrypoint.sh          ← Auto-runs Alembic migrations then execs Uvicorn
 │   ├── .dockerignore
@@ -353,6 +357,21 @@ Both authenticated file routes (`/api/files/*`) and public share downloads (`/ap
 
 ---
 
+## Testing & Security Hardening (Sprint 11)
+
+### 1. Security Middleware (`backend/app/core/middleware.py`) & Nginx
+- **`SecurityHeadersMiddleware`**: attaches `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and `Content-Security-Policy` (skipped on `/docs`, `/redoc`, `/openapi.json` so Swagger UI/ReDoc still render). Emits `Strict-Transport-Security` only on HTTPS requests so HTTP LAN access continues to work.
+- **`RateLimitMiddleware`**: thread-safe sliding-window per-IP limiter (`20/min` on `/api/auth/login` & `/register`, `30/min` on `/api/public/share/*`, `120/min` general `/api/*`, `/api/health` exempt). Trusts `X-Real-IP` / `X-Forwarded-For` / `X-Forwarded-Proto` **only** when `TRUST_PROXY_HEADERS=true` (set in Docker Compose behind Nginx).
+- **Middleware ordering**: `CORS` → `SecurityHeaders` → `RateLimit` → route handler, so even HTTP `429` responses carry security and CORS headers.
+- **Startup secret check**: logs a security warning if `DEBUG=false` and `SECRET_KEY` is still the default placeholder.
+- **Nginx hardening**: `server_tokens off;` plus matching baseline security headers in `frontend/nginx.conf`.
+
+### 2. Automated Test Suites
+- **Backend (`backend/tests/`)**: runs cleanly out of the box with `python -m unittest discover -s tests -v` or with `pytest` once `requirements-dev.txt` is installed. Uses isolated temp SQLite DBs, temp storage, and temp backup folders.
+- **Frontend (`frontend/vitest.config.js`, `frontend/src/**/*.test.*`)**: Vitest + React Testing Library specs for dynamic API URL resolution and `ProtectedRoute` access guards.
+
+---
+
 ## Project Roadmap
 
 - [x] **Sprint 1** — Project Foundation & Architecture Setup
@@ -365,5 +384,5 @@ Both authenticated file routes (`/api/files/*`) and public share downloads (`/ap
 - [x] **Sprint 8** — PostgreSQL & Database Migrations (PostgreSQL driver, Alembic)
 - [x] **Sprint 9** — Docker & Containerized Infrastructure (Dockerfiles, Docker Compose)
 - [x] **Sprint 10** — Cloud Infrastructure Services (MinIO Object Storage, Backups)
-- [ ] **Sprint 11** — Automated Test Suites & Security Hardening (`pytest`, `vitest`, rate limits)
+- [x] **Sprint 11** — Automated Test Suites & Security Hardening (`pytest`, `vitest`, rate limits)
 - [ ] **Sprint 12** — Optional Local AI Assistant (Ollama, local LLM document intelligence)
